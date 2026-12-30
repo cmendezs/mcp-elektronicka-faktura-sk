@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-31
+
 ### Added
 
 - `sk__build_invoice`: Peppol BIS Billing 3 UBL for type codes 380, 381 and 384, with a
