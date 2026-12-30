@@ -8,15 +8,15 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from lxml import etree
 from mcp_einvoicing_core.exceptions import DocumentGenerationError
-from mcp_einvoicing_core.wire_formats import EN16931UBLSerializer
 from pydantic import ValidationError
 
 from mcp_elektronicka_faktura_sk.models.invoice import SKInvoice
+from mcp_elektronicka_faktura_sk.parser import NS, text
 from mcp_elektronicka_faktura_sk.tools.build import sk__build_invoice
 from mcp_elektronicka_faktura_sk.tools.parse import sk__parse_invoice
 from mcp_elektronicka_faktura_sk.validators import rulesets
-from mcp_elektronicka_faktura_sk.validators.documents import validate_invoice
 from tests.conftest import needs_bis, payload
 
 Make = Callable[..., SKInvoice]
@@ -83,13 +83,18 @@ def _line(**changes: Any) -> dict[str, Any]:
 @pytest.mark.parametrize(
     ("changes", "fragment"),
     [
-        (_line(unit_price="0.0125"), "line_items[0].unit_price"),
         ({"tax_total": "32.501"}, "tax_total"),
-        ({"invoice_type_code": "381", "due_date": "2027-01-19"}, "due_date on a credit note"),
         ({"currency_code": "CZK"}, "other than EUR"),
-        (_line(tax_category="O"), "category O"),
-        ({"project_reference": "P1"}, "project_reference"),
-        ({"payment_means": {"type_code": "59", "creditor_id": "SK1"}}, "creditor_id"),
+        ({"currency_code": "CZK", "vat_accounting_currency_code": "EUR"}, "other than EUR"),
+        (
+            {
+                "currency_code": "CZK",
+                "vat_accounting_currency_code": "PLN",
+                "tax_total_in_accounting_currency": "1",
+            },
+            "other than EUR",
+        ),
+        ({"vat_accounting_currency_code": "EUR"}, "only for invoices in another currency"),
         (
             {
                 "buyer": payload()["buyer"]
@@ -107,22 +112,107 @@ def test_refuses_what_would_be_written_wrongly(
     assert fragment in str(caught.value)
 
 
+def _without_vat_ids() -> dict[str, Any]:
+    return {
+        role: payload()[role] | {"vat_id": None, "company_id": number}
+        for role, number in (("seller", "12345678"), ("buyer", "87654321"))
+    }
+
+
+def _outside_vat() -> dict[str, Any]:
+    lines = [line | {"tax_category": "O", "tax_rate": "0"} for line in payload()["line_items"]]
+    return _without_vat_ids() | {
+        "line_items": lines,
+        "tax_lines": [
+            {
+                "category": "O",
+                "rate": "0",
+                "taxable_amount": "150",
+                "tax_amount": "0",
+                "exemption_reason": "Mimo predmetu dane",
+            }
+        ],
+        "tax_total": "0",
+        "tax_inclusive_amount": "150",
+        "amount_due": "150",
+    }
+
+
+PRICE = "cac:InvoiceLine/cac:Price/cbc:PriceAmount"
+DIRECT_DEBIT = {
+    "type_code": "59",
+    "mandate_reference": "M1",
+    "creditor_id": "SK1",
+    "debited_account_id": "SK9611000000002918599669",
+}
+WRITTEN: dict[str, tuple[dict[str, Any], str, str]] = {
+    "small price": (_line(unit_price="0.0125", quantity="8000"), PRICE, "0.0125"),
+    "credit note due date": (
+        {"invoice_type_code": "381", "due_date": "2027-01-19"},
+        "cac:PaymentMeans/cbc:PaymentDueDate",
+        "2027-01-19",
+    ),
+    "other currency": (
+        {
+            "currency_code": "CZK",
+            "vat_accounting_currency_code": "EUR",
+            "tax_total_in_accounting_currency": "1.30",
+        },
+        "cac:TaxTotal/cbc:TaxAmount[@currencyID='EUR']",
+        "1.30",
+    ),
+    "outside VAT": (
+        _outside_vat(),
+        "cac:AccountingSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID",
+        "12345678",
+    ),
+    "project": ({"project_reference": "P1"}, "cac:ProjectReference/cbc:ID", "P1"),
+    "project on a credit note": (
+        {"invoice_type_code": "381", "project_reference": "P1"},
+        "cac:AdditionalDocumentReference/cbc:ID",
+        "P1",
+    ),
+    "direct debit": (
+        {"payment_means": DIRECT_DEBIT},
+        "cac:AccountingSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID[@schemeID='SEPA']",
+        "SK1",
+    ),
+}
+
+
+def _check_written(make: Make, case: str) -> None:
+    changes, path, value = WRITTEN[case]
+    built = sk__build_invoice(make(**changes))
+    for check in built.validation.checks:
+        assert check.passed is not False, (check.name, check.errors)
+    assert built.validation.checks[2].passed
+    assert built.ready_for_provider
+    assert text(etree.fromstring(built.xml.encode()), path) == value
+    again = sk__build_invoice(sk__parse_invoice(built.xml).invoice)
+    assert again.xml == built.xml
+
+
+@pytest.mark.parametrize("case", WRITTEN)
+def test_special_content_is_written_and_read_back(make: Make, case: str) -> None:
+    _check_written(make, case)
+
+
 @needs_bis
 @pytest.mark.usefixtures("bis")
-def test_rounded_price_is_caught_only_by_the_peppol_rules(make: Make) -> None:
-    """Why small prices are refused. If this fails, the serializer was fixed: lift the refusal."""
-    invoice = make(**_line(unit_price="0.0125", quantity="8000"))
-    result = validate_invoice(EN16931UBLSerializer().serialize(invoice))
-    base, peppol, _ = result.checks
-    assert base.passed
-    assert "PEPPOL-EN16931-R120" in {e.rule_id for e in peppol.errors}
+@pytest.mark.parametrize("case", WRITTEN)
+def test_special_content_passes_the_peppol_rules(make: Make, case: str) -> None:
+    _check_written(make, case)
 
 
-def test_credit_note_due_date_still_breaks_the_schema(make: Make) -> None:
-    """As above, for the due date on a credit note."""
-    invoice = make(invoice_type_code="381", due_date="2027-01-19")
-    schema = validate_invoice(EN16931UBLSerializer().serialize(invoice)).checks[2]
-    assert schema.passed is False
+def test_no_rate_outside_vat(make: Make) -> None:
+    root = etree.fromstring(sk__build_invoice(make(**_outside_vat())).xml.encode())
+    assert root.find(".//cbc:Percent", NS) is None
+
+
+def test_outside_vat_without_a_company_number_is_not_ready(make: Make) -> None:
+    seller = payload()["seller"] | {"vat_id": None}
+    built = sk__build_invoice(make(**_outside_vat() | {"seller": seller}))
+    assert not built.ready_for_provider
 
 
 def test_corrected_invoice_needs_two_slovak_parties() -> None:

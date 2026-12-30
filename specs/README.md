@@ -43,4 +43,3 @@ requires. `sk__validate_tdd` reports them as invalid.
 | Provider onboarding pack | `[NEED:]` | confirms `0245:<DIČ>` as the required address |
 | Official IČ DPH and IČO formats | `[NEED:]` | format checks |
 | Act 215/2019, version for 2027 | `[NEED:]` | public sector, out of scope for now |
-| UBL 2.1 XSD redistribution terms | `[NEED:]` | before shipping the schemas in the wheel |

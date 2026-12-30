@@ -17,7 +17,7 @@ def sk__get_scope() -> SKScope:
         phase=1,
         supported_document_types=["380", "381", "384"],
         supported=[
-            "Build, parse and validate Peppol BIS Billing 3 invoices in EUR",
+            "Build, parse and validate Peppol BIS Billing 3 invoices",
             "Validate Slovak Tax Data Documents, with operator-supplied OpenPeppol files",
             "Look up Peppol participants",
         ],
@@ -26,10 +26,9 @@ def sk__get_scope() -> SKScope:
             "Tax Data Document generation: the certified provider reports it",
             "Self-billing invoices",
             "Public sector rules (Act 215/2019)",
-            "Currencies other than EUR, VAT category O, project reference, creditor identifier, "
-            "a due date on a credit note, and values with more than two decimals: refused, "
-            "because they would be written wrongly",
-            "IČO of either party: read, not written",
+            "Amounts with more than two decimals: refused, because they would be rounded",
+            "Currency conversion: an invoice not in EUR needs the VAT total in EUR as input",
+            "Scheme of a company number (IČO): read, not written",
             "DIČ, IČ DPH and IČO check digits: not verified",
             "Archiving: nothing is stored",
         ],

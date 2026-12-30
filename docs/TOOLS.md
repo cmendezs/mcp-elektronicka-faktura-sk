@@ -175,8 +175,9 @@ ready_for_provider is true only when the EN 16931 base rules ran and passed, and
 installed rule set failed. peppol_rules_checked names the Peppol release that ran, or is
 null when the Peppol rules were not checked.
 
-Refuses content that would be written wrongly, such as prices with more than two decimals
-or a due date on a credit note. This tool sends nothing.
+An invoice in another currency also needs the VAT total in EUR. VAT category O needs the
+seller's company_id and no VAT numbers. Refuses amounts with more than two decimals.
+This tool sends nothing.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|

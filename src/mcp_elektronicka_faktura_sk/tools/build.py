@@ -6,6 +6,7 @@ import re
 from collections.abc import Iterator
 from decimal import Decimal
 
+from mcp_einvoicing_core.en16931 import EN16931Party
 from mcp_einvoicing_core.exceptions import DocumentGenerationError
 from mcp_einvoicing_core.wire_formats import EN16931UBLSerializer
 from pydantic import BaseModel
@@ -14,8 +15,25 @@ from mcp_elektronicka_faktura_sk.models.invoice import SKInvoice
 from mcp_elektronicka_faktura_sk.transport.participant import RoutingWarning, check_participant
 from mcp_elektronicka_faktura_sk.validators.documents import InvoiceValidation, validate_invoice
 
-# Written unrounded by the serializer. Every other number is written with two decimals.
-_UNROUNDED = {"quantity", "unit_price_base_quantity"}
+# Written in full by the serializer. Every other number is an amount, written with two decimals.
+_UNROUNDED = {
+    "quantity",
+    "unit_price",
+    "unit_price_base_quantity",
+    "rate",
+    "tax_rate",
+    "percentage",
+}
+
+
+class SKUBLSerializer(EN16931UBLSerializer):
+    """Adds the company number (IČO) of each party."""
+
+    def _get_party_legal_entity_company_id(
+        self, party: EN16931Party
+    ) -> tuple[str, str | None] | None:
+        company_id = getattr(party, "company_id", None)
+        return (company_id, None) if company_id else None
 
 
 class BuiltInvoice(BaseModel):
@@ -49,35 +67,25 @@ def _too_precise(value: object, path: str = "") -> Iterator[str]:
 
 
 def unsupported(invoice: SKInvoice) -> list[str]:
-    """Reasons why the shared serializer would write this invoice wrongly."""
+    """Reasons why this invoice would be written wrongly or without required content."""
     reasons = []
     if fields := list(_too_precise(invoice.model_dump())):
         reasons.append(
-            f"More than two decimals in {', '.join(fields)}: the value would be rounded in the "
-            "XML. For a small unit price, state the price for a larger unit_price_base_quantity "
-            "(12.50 per 1000 instead of 0.0125)."
+            f"More than two decimals in {', '.join(fields)}: amounts have at most two, so the "
+            "value would be rounded in the XML."
         )
-    if invoice.invoice_type_code == "381" and invoice.due_date:
+    foreign = invoice.currency_code != "EUR"
+    in_eur = invoice.tax_total_in_accounting_currency
+    if foreign and (invoice.vat_accounting_currency_code != "EUR" or in_eur is None):
         reasons.append(
-            "due_date on a credit note: the XML would break the UBL 2.1 schema. Put the date in "
-            "payment_terms."
+            "currency_code other than EUR: § 74(1)(i) of the VAT Act requires the VAT total in "
+            "EUR. Set vat_accounting_currency_code to EUR and tax_total_in_accounting_currency."
         )
-    if invoice.currency_code != "EUR":
+    if not foreign and (invoice.vat_accounting_currency_code or in_eur is not None):
         reasons.append(
-            "currency_code other than EUR: the VAT total in EUR required by § 74(1)(i) of the "
-            "VAT Act cannot be written yet."
+            "vat_accounting_currency_code and tax_total_in_accounting_currency are only for "
+            "invoices in another currency than EUR."
         )
-    categories = [
-        *(t.category for t in invoice.tax_lines),
-        *(i.tax_category for i in invoice.line_items),
-        *(a.tax_category for a in invoice.allowances_charges),
-    ]
-    if "O" in categories:
-        reasons.append("VAT category O: a rate would be written, which rule BR-O-05 forbids.")
-    if invoice.project_reference:
-        reasons.append("project_reference: it would be written as a supporting document.")
-    if invoice.payment_means and invoice.payment_means.creditor_id:
-        reasons.append("payment_means.creditor_id: it would be written as the debited account.")
     for role, party in (("seller", invoice.seller), ("buyer", invoice.buyer)):
         address = party.address
         if not all(s.strip() for s in (address.line_one, address.city, address.postcode)):
@@ -95,12 +103,13 @@ def sk__build_invoice(invoice: SKInvoice) -> BuiltInvoice:
     installed rule set failed. peppol_rules_checked names the Peppol release that ran, or is
     null when the Peppol rules were not checked.
 
-    Refuses content that would be written wrongly, such as prices with more than two decimals
-    or a due date on a credit note. This tool sends nothing.
+    An invoice in another currency also needs the VAT total in EUR. VAT category O needs the
+    seller's company_id and no VAT numbers. Refuses amounts with more than two decimals.
+    This tool sends nothing.
     """
     if reasons := unsupported(invoice):
         raise DocumentGenerationError("Not built. " + " ".join(reasons))
-    data = EN16931UBLSerializer().serialize(invoice)
+    data = SKUBLSerializer().serialize(invoice)
     validation = validate_invoice(data)
     bis = next(c for c in validation.checks if c.name == "peppol-bis-billing")
     number = re.sub(r"[^A-Za-z0-9-]+", "_", invoice.invoice_number).strip("_") or "invoice"

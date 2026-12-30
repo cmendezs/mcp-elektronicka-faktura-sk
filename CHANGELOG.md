@@ -18,14 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional rule sets from local folders: `PEPPOL_BIS_ARTEFACTS_DIR`, `SK_TDD_ARTEFACTS_DIR` and
   `UBL_21_XSD_DIR`.
 - Shared Peppol lookup tools.
-- Tools run on the main thread (FastMCP 3.3.0 or later): the Saxon engine crashes the process at exit
-  when a worker thread loads it.
+- Requires `mcp-einvoicing-core` 1.42.2 and FastMCP 3.3.0 or later.
 
 ### Known limits
 
-- Refused, because the shared serializer would write them wrongly: values with more than two
-  decimals, a due date on a credit note, currencies other than EUR, VAT category O, project
-  reference and creditor identifier.
+- Amounts with more than two decimals are refused, because they would be rounded.
+- An invoice in another currency needs the VAT total in EUR as input; nothing is converted.
+- The company number (IČO) is written without its scheme.
 - Not tested with a certified provider.
-
-Nothing has been released yet.

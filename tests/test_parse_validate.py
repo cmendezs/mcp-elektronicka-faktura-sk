@@ -42,6 +42,7 @@ def test_company_number_is_not_read_as_vat_number(make: Make) -> None:
     )
     parsed = sk__parse_invoice(xml)
     assert parsed.invoice.buyer.vat_id is None
+    assert parsed.invoice.buyer.company_id == "12345678"
     assert parsed.buyer_legal_id is not None
     assert (parsed.buyer_legal_id.value, parsed.buyer_legal_id.scheme) == ("12345678", "0158")
 

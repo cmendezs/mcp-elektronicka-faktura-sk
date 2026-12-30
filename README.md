@@ -4,6 +4,7 @@
 
 <!-- mcp-name: io.github.cmendezs/mcp-elektronicka-faktura-sk -->
 
+[![PyPI version](https://img.shields.io/pypi/v/mcp-elektronicka-faktura-sk.svg)](https://pypi.org/project/mcp-elektronicka-faktura-sk/)
 ![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)
 
 ## Introduction
@@ -19,23 +20,21 @@ businesses and legal entities, and send them through a **certified delivery serv
 (VAT Act 222/2004, § 85o). This server prepares the finished XML. You hand it to your provider,
 which delivers it and reports the tax data. You do not have to create a TDD yourself.
 
-**Status: not released.** No certified provider has been tested. Send one test invoice through
+**Status: first release.** No certified provider has been tested. Send one test invoice through
 yours before the first real one.
 
 ## Installation
 
-The package is not on PyPI yet. Install it from a clone:
+```bash
+uvx mcp-elektronicka-faktura-sk
+```
+
+From a clone, for development:
 
 ```bash
 git clone https://github.com/cmendezs/mcp-elektronicka-faktura-sk.git
 cd mcp-elektronicka-faktura-sk
 uv sync --all-extras
-```
-
-After the first release:
-
-```bash
-uvx mcp-elektronicka-faktura-sk
 ```
 
 ## Configuration
@@ -63,7 +62,7 @@ the OpenPeppol code lists.
 
 ## Claude Desktop integration
 
-Add to `claude_desktop_config.json` once the package is released:
+Add to `claude_desktop_config.json`:
 
 ```json
 {
@@ -147,9 +146,14 @@ Shared Peppol tools for participant lookup, the Peppol Directory and code lists 
 `ready_for_provider` is true only when the EN 16931 base rules ran and passed and no other
 installed rule set failed. `peppol_rules_checked` names the Peppol release that ran, or is null.
 
-**Refused rather than written wrongly:** values with more than two decimals (state a small price
-per larger quantity, for example 12.50 per 1000), a due date on a credit note, currencies other
-than EUR, VAT category O, a project reference and a creditor identifier.
+**Amounts have at most two decimals.** An amount with more is refused, because it would be
+rounded. Unit prices, quantities and percentages are written in full.
+
+**Other currencies need the VAT total in EUR** (§ 74(1)(i)). Set `vat_accounting_currency_code` to
+`EUR` and `tax_total_in_accounting_currency`. Nothing is converted for you.
+
+**VAT category O** (outside the scope of VAT) needs the seller's `company_id` (IČO) and no VAT
+numbers.
 
 **Slovak findings are advice.** `SK-R-001` to `SK-R-007` and the notices never change the
 result. A buyer without a VAT number is accepted.
@@ -203,7 +207,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 | 🇮🇹 Italy | [mcp-fattura-elettronica-it](https://github.com/cmendezs/mcp-fattura-elettronica-it) |
 | 🇲🇽 Mexico | [mcp-cfdi-mx](https://github.com/cmendezs/mcp-cfdi-mx) |
 | 🇵🇱 Poland | [mcp-ksef-pl](https://github.com/cmendezs/mcp-ksef-pl) |
-| 🇸🇦 Saudi Arabia | [mcp-zatca-sa](https://github.com/cmendezs/mcp-zatca-sa) |
 | 🇸🇬 Singapore | [mcp-invoicenow-sg](https://github.com/cmendezs/mcp-invoicenow-sg) |
 | 🇸🇰 Slovakia | [mcp-elektronicka-faktura-sk](https://github.com/cmendezs/mcp-elektronicka-faktura-sk) |
 | 🇪🇸 Spain | [mcp-facturacion-electronica-es](https://github.com/cmendezs/mcp-facturacion-electronica-es) |

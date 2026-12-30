@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-30T22:02:51.751830+00:00",
+  "generated_at": "2026-12-30T23:10:58.964348+00:00",
   "pkg_name": "mcp-elektronicka-faktura-sk",
   "pkg_version": "0.1.0",
-  "core_version": "1.41.0",
+  "core_version": "1.42.2",
   "core_version_compatible": true,
   "exit_code": 1,
   "total_blocking": 0,
-  "total_warnings": 145,
+  "total_warnings": 151,
   "checks": [
     {
       "check_id": "CHECK_0",
@@ -47,7 +47,7 @@
       "skipped": false,
       "skip_reason": "",
       "blocking_count": 0,
-      "warning_count": 145,
+      "warning_count": 151,
       "findings": [
         {
           "check_id": "CHECK_1",
@@ -242,6 +242,13 @@
           "check_id": "CHECK_1",
           "tag": "[MISSING]",
           "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.Any",
+          "message": "Core symbol 'Any' is neither imported by mcp-elektronicka-faktura-sk nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.digital_signature.BaseDocumentSigner",
           "message": "Core symbol 'BaseDocumentSigner' is neither imported by mcp-elektronicka-faktura-sk nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
@@ -258,6 +265,13 @@
           "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.digital_signature.CAdESSignerConfig",
           "message": "Core symbol 'CAdESSignerConfig' is neither imported by mcp-elektronicka-faktura-sk nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.PEMSigningMaterial",
+          "message": "Core symbol 'PEMSigningMaterial' is neither imported by mcp-elektronicka-faktura-sk nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -312,6 +326,13 @@
           "check_id": "CHECK_1",
           "tag": "[MISSING]",
           "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.canonicalize_c14n11",
+          "message": "Core symbol 'canonicalize_c14n11' is neither imported by mcp-elektronicka-faktura-sk nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.digital_signature.dataclass",
           "message": "Core symbol 'dataclass' is neither imported by mcp-elektronicka-faktura-sk nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
@@ -338,10 +359,24 @@
         },
         {
           "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.load_pem_signing_material",
+          "message": "Core symbol 'load_pem_signing_material' is neither imported by mcp-elektronicka-faktura-sk nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.digital_signature.safe_fromstring",
           "message": "Imported and used."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.sign_data",
+          "message": "Core symbol 'sign_data' is neither imported by mcp-elektronicka-faktura-sk nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -391,6 +426,13 @@
           "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.download_rules.main",
           "message": "Core symbol 'main' is neither imported by mcp-elektronicka-faktura-sk nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.en16931.Annotated",
+          "message": "Core symbol 'Annotated' is neither imported by mcp-elektronicka-faktura-sk nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -1185,7 +1227,7 @@
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp-einvoicing-core",
-          "message": "Installed: 1.41.0 | Declared range: [xslt2]>=1.41.0,<2.0.0 | Compatible: True"
+          "message": "Installed: 1.42.2 | Declared range: [xslt2]>=1.42.2,<2.0.0 | Compatible: True"
         }
       ]
     },
@@ -1203,7 +1245,7 @@
           "tag": "[NEED]",
           "severity": "OK",
           "symbol": "specs/README.md",
-          "message": "5 pending-spec row(s) remain."
+          "message": "4 pending-spec row(s) remain."
         }
       ]
     },
@@ -1211,19 +1253,11 @@
       "check_id": "CHECK_PUBLIC_HYGIENE",
       "name": "No internal (private-repo) references",
       "passed": true,
-      "skipped": false,
-      "skip_reason": "",
+      "skipped": true,
+      "skip_reason": "could not list git-tracked files under /private/tmp/claude-501/s/429125001373/scratchpad/skci: Command '['git', '-C', '/private/tmp/claude-501/s/429125001373/scratchpad/skci', 'ls-files']' returned non-zero exit status 128.",
       "blocking_count": 0,
       "warning_count": 0,
-      "findings": [
-        {
-          "check_id": "CHECK_PUBLIC_HYGIENE",
-          "tag": "[OK]",
-          "severity": "OK",
-          "symbol": "(repo-wide)",
-          "message": "No references to the private orchestration repo found."
-        }
-      ]
+      "findings": []
     }
   ]
 }

@@ -26,6 +26,11 @@ class SKParty(EN16931Party):
         None,
         description="VAT number, IČ DPH for a Slovak party (BT-31 / BT-48). Never derived",
     )
+    company_id: str | None = Field(
+        None,
+        min_length=1,
+        description="Company number, IČO for a Slovak party (BT-30 / BT-47). Not verified",
+    )
 
     @property
     def peppol_id(self) -> str:

@@ -4,6 +4,7 @@
 
 <!-- mcp-name: io.github.cmendezs/mcp-elektronicka-faktura-sk -->
 
+[![PyPI version](https://img.shields.io/pypi/v/mcp-elektronicka-faktura-sk.svg)](https://pypi.org/project/mcp-elektronicka-faktura-sk/)
 ![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)
 
 ## Úvod
@@ -20,23 +21,21 @@ poskytovateľa doručovacej služby** (zákon č. 222/2004 Z. z., § 85o). Tento
 hotové XML. Odovzdáte ho svojmu poskytovateľovi, ktorý ho doručí a oznámi daňové údaje. TDD
 nemusíte vytvárať sami.
 
-**Stav: zatiaľ nevydané.** Server nebol vyskúšaný so žiadnym certifikovaným poskytovateľom. Pred
+**Stav: prvé vydanie.** Server nebol vyskúšaný so žiadnym certifikovaným poskytovateľom. Pred
 prvou skutočnou faktúrou pošlite cez svojho poskytovateľa jednu testovaciu.
 
 ## Inštalácia
 
-Balík zatiaľ nie je na PyPI. Nainštalujte ho z klonu repozitára:
+```bash
+uvx mcp-elektronicka-faktura-sk
+```
+
+Na vývoj z klonu repozitára:
 
 ```bash
 git clone https://github.com/cmendezs/mcp-elektronicka-faktura-sk.git
 cd mcp-elektronicka-faktura-sk
 uv sync --all-extras
-```
-
-Po prvom vydaní:
-
-```bash
-uvx mcp-elektronicka-faktura-sk
 ```
 
 ## Konfigurácia
@@ -65,7 +64,7 @@ miestnu kópiu číselníkov OpenPeppol.
 
 ## Integrácia s Claude Desktop
 
-Po vydaní balíka pridajte do `claude_desktop_config.json`:
+Pridajte do `claude_desktop_config.json`:
 
 ```json
 {
@@ -150,9 +149,14 @@ Spoločné nástroje Peppol na vyhľadávanie účastníkov, adresár Peppol a �
 nezlyhala žiadna iná nainštalovaná sada pravidiel. `peppol_rules_checked` uvádza použité vydanie
 pravidiel Peppol, inak má hodnotu null.
 
-**Server odmietne to, čo by zapísal nesprávne:** hodnoty s viac ako dvoma desatinnými miestami
-(malú cenu uveďte za väčšie množstvo, napríklad 12.50 za 1000), dátum splatnosti na dobropise,
-iné meny ako EUR, kategóriu DPH O, referenciu projektu a identifikátor veriteľa.
+**Sumy majú najviac dve desatinné miesta.** Sumu s viacerými miestami server odmietne, pretože by
+sa zaokrúhlila. Jednotkové ceny, množstvá a percentá sa zapisujú v plnej presnosti.
+
+**Pri inej mene treba uviesť aj celkovú DPH v EUR** (§ 74 ods. 1 písm. i)). Nastavte
+`vat_accounting_currency_code` na `EUR` a vyplňte `tax_total_in_accounting_currency`. Server nič
+neprepočítava.
+
+**Kategória DPH O** (mimo predmetu DPH) vyžaduje `company_id` (IČO) dodávateľa a žiadne IČ DPH.
 
 **Slovenské zistenia sú iba odporúčania.** `SK-R-001` až `SK-R-007` ani upozornenia nemenia
 výsledok kontroly. Odberateľ bez IČ DPH je akceptovaný.
@@ -207,7 +211,6 @@ Pozrite si [CONTRIBUTING.md](CONTRIBUTING.md).
 | 🇮🇹 Italy | [mcp-fattura-elettronica-it](https://github.com/cmendezs/mcp-fattura-elettronica-it) |
 | 🇲🇽 Mexico | [mcp-cfdi-mx](https://github.com/cmendezs/mcp-cfdi-mx) |
 | 🇵🇱 Poland | [mcp-ksef-pl](https://github.com/cmendezs/mcp-ksef-pl) |
-| 🇸🇦 Saudi Arabia | [mcp-zatca-sa](https://github.com/cmendezs/mcp-zatca-sa) |
 | 🇸🇬 Singapore | [mcp-invoicenow-sg](https://github.com/cmendezs/mcp-invoicenow-sg) |
 | 🇸🇰 Slovakia | [mcp-elektronicka-faktura-sk](https://github.com/cmendezs/mcp-elektronicka-faktura-sk) |
 | 🇪🇸 Spain | [mcp-facturacion-electronica-es](https://github.com/cmendezs/mcp-facturacion-electronica-es) |

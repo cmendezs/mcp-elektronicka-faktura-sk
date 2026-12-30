@@ -6,10 +6,11 @@ from decimal import InvalidOperation
 
 from lxml import etree
 from mcp_einvoicing_core.exceptions import ValidationError
+from mcp_einvoicing_core.wire_formats import EN16931UBLParser
 from pydantic import BaseModel
 
 from mcp_elektronicka_faktura_sk.models.invoice import SKInvoice
-from mcp_elektronicka_faktura_sk.parser import INVOICE_ROOTS, NS, SKUBLParser, text
+from mcp_elektronicka_faktura_sk.parser import INVOICE_ROOTS, NS, text
 from mcp_elektronicka_faktura_sk.validators.documents import read_xml, sha256
 
 # The shared parser fills these in when they are absent, so their absence is an error here.
@@ -60,14 +61,18 @@ def sk__parse_invoice(xml: str) -> ParsedInvoice:
     root = read_xml(data, INVOICE_ROOTS, "a UBL Invoice or CreditNote")
     if missing := [p for p in _REQUIRED if text(root, p) is None]:
         raise ValidationError(f"Missing from the XML: {', '.join(missing)}.")
+    seller_id = _legal_id(root, "AccountingSupplierParty")
+    buyer_id = _legal_id(root, "AccountingCustomerParty")
     try:
-        parsed = SKUBLParser().parse(data)
-        invoice = SKInvoice.model_validate(parsed.model_dump())
+        parsed = EN16931UBLParser().parse(data).model_dump()
+        parsed["seller"]["company_id"] = seller_id.value if seller_id else None
+        parsed["buyer"]["company_id"] = buyer_id.value if buyer_id else None
+        invoice = SKInvoice.model_validate(parsed)
     except (ValueError, InvalidOperation) as exc:
         raise ValidationError(f"The invoice cannot be read as a Slovak BIS invoice: {exc}") from exc
     return ParsedInvoice(
         invoice=invoice,
-        seller_legal_id=_legal_id(root, "AccountingSupplierParty"),
-        buyer_legal_id=_legal_id(root, "AccountingCustomerParty"),
+        seller_legal_id=seller_id,
+        buyer_legal_id=buyer_id,
         xml_sha256=sha256(data),
     )

@@ -1147,7 +1147,7 @@ wheels = [
 
 [[package]]
 name = "mcp-einvoicing-core"
-version = "1.41.0"
+version = "1.42.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -1159,9 +1159,9 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "python-dotenv" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/1f/b0/0888fe1e6e51d9e9dff96e65d83b0844aeab8dd80a087e91491f74eb0673/mcp_einvoicing_core-1.41.0.tar.gz", hash = "sha256:aa84d54e7eed0b43e72d72f4da0840276ab43b4036b2f8567abd0b369770b3ce", size = 6804735, upload-time = "2026-12-08T20:42:07.486Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7b/fa/530ee510cfb6595feac64fbb21f99d8eb9692418c30981b2d21b879bce21/mcp_einvoicing_core-1.42.2.tar.gz", hash = "sha256:d8a53e2edc9ebecda5b4f43099f67904cad7f66653dc3e2acbe08a1d0a997012", size = 6813146, upload-time = "2026-12-30T22:54:07.253Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/52/6e/6c291b3875a7ddd5c8a93fbeb59cb633d3c633ef6abd709b89008c14acb9/mcp_einvoicing_core-1.41.0-py3-none-any.whl", hash = "sha256:768b1d128f6f0c6c73839fdc63f458fab74fa1c31c8b88e9da8e6823a3cc4df4", size = 326376, upload-time = "2026-12-08T20:42:05.477Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/2f/55ee58bbaf01cbd038a7c9d5fde009fc4c302dabb53e5700d9941446f8f5/mcp_einvoicing_core-1.42.2-py3-none-any.whl", hash = "sha256:62e6bb41da8364ab68fa98d3dc6d3574d93f7d985630f2ac0037a756f3afd211", size = 332130, upload-time = "2026-12-30T22:54:05.574Z" },
 ]
 
 [package.optional-dependencies]
@@ -1193,7 +1193,7 @@ dev = [
 requires-dist = [
     { name = "fastmcp", specifier = ">=3.3.0" },
     { name = "lxml-stubs", marker = "extra == 'dev'", specifier = ">=0.5.0" },
-    { name = "mcp-einvoicing-core", extras = ["xslt2"], specifier = ">=1.41.0,<2.0.0" },
+    { name = "mcp-einvoicing-core", extras = ["xslt2"], specifier = ">=1.42.2,<2.0.0" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10.0" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=4.5.1" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
