@@ -1,0 +1,17 @@
+# mcp-elektronicka-faktura-sk
+
+> Slovak e-invoicing (Peppol BIS Billing 3): build and validate for any certified provider
+
+## Docs
+
+- [Overview](https://cmendezs.github.io/mcp-elektronicka-faktura-sk/): the full README — what this server does, installation, configuration, available tools
+- [Tools](https://cmendezs.github.io/mcp-elektronicka-faktura-sk/tools/): full MCP tool reference
+- [Changelog](https://cmendezs.github.io/mcp-elektronicka-faktura-sk/changelog/): version history
+- [Contributing](https://cmendezs.github.io/mcp-elektronicka-faktura-sk/contributing/): dev setup and PR checklist
+- [Security](https://cmendezs.github.io/mcp-elektronicka-faktura-sk/security/): vulnerability disclosure policy
+
+## Links
+
+- [PyPI](https://pypi.org/project/mcp-elektronicka-faktura-sk/)
+- [MCP registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.cmendezs/mcp-elektronicka-faktura-sk)
+- [GitHub](https://github.com/cmendezs/mcp-elektronicka-faktura-sk)

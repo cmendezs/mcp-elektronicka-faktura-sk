@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.cmendezs/mcp-elektronicka-faktura-sk",
+  "description": "Slovak e-invoicing (Peppol BIS Billing 3): build and validate for any certified provider",
+  "repository": {
+    "url": "https://github.com/cmendezs/mcp-elektronicka-faktura-sk",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-elektronicka-faktura-sk",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "tools": []
+}

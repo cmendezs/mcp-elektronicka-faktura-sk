@@ -1,0 +1,1 @@
+"""Slovak invoice models."""
