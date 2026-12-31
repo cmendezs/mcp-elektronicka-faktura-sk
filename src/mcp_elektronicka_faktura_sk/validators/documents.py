@@ -6,13 +6,13 @@ import hashlib
 
 from lxml import etree
 from mcp_einvoicing_core.exceptions import ValidationError
+from mcp_einvoicing_core.rules_loader import RuleSetRun, run_rule_set
 from mcp_einvoicing_core.xml_utils import safe_fromstring
 from pydantic import BaseModel
 
 from mcp_elektronicka_faktura_sk.parser import INVOICE_ROOTS
 from mcp_elektronicka_faktura_sk.regime import EFFECTIVE_FROM, TOLERANCE_UNTIL
 from mcp_elektronicka_faktura_sk.validators import rulesets
-from mcp_elektronicka_faktura_sk.validators.rulesets import RuleSetRun
 from mcp_elektronicka_faktura_sk.validators.sk_profile import SKFinding, run_sk_checks
 
 _TDD_ROOT = "{urn:peppol:schema:sk-taxdata:1.0}TaxData"
@@ -73,9 +73,9 @@ def verdict(checks: list[RuleSetRun]) -> bool | None:
 def validate_invoice(data: bytes) -> InvoiceValidation:
     root = read_xml(data, INVOICE_ROOTS, "a UBL Invoice or CreditNote")
     is_credit_note = etree.QName(root).localname == "CreditNote"
-    cen = rulesets.run("en16931-base", rulesets.load_cen, data)
-    bis = rulesets.run("peppol-bis-billing", rulesets.load_bis, data)
-    ubl = rulesets.run("ubl-2.1-xsd", lambda: rulesets.load_ubl(is_credit_note), data)
+    cen = run_rule_set("en16931-base", rulesets.load_cen, data)
+    bis = run_rule_set("peppol-bis-billing", rulesets.load_bis, data)
+    ubl = run_rule_set("ubl-2.1-xsd", lambda: rulesets.load_ubl(is_credit_note), data)
 
     # The schema and Peppol sets are optional: absent ones are reported, not counted.
     ran = [cen, *(c for c in (bis, ubl) if c.engine == "run")]
@@ -93,13 +93,13 @@ def validate_invoice(data: bytes) -> InvoiceValidation:
 
 def validate_tdd(data: bytes) -> TDDValidation:
     read_xml(data, {_TDD_ROOT}, "a Slovak pxs:TaxData document")
-    checks = [rulesets.run("tdd-xsd", rulesets.load_tdd_xsd, data)]
+    checks = [run_rule_set("tdd-xsd", rulesets.load_tdd_xsd, data)]
     for label, name in (
         ("tdd-en16931", "CEN-EN16931-UBL"),
         ("tdd-peppol", "PEPPOL-EN16931-UBL"),
         ("tdd-slovakia", "Peppol-Slovak Republic-TDD"),
     ):
-        checks.append(rulesets.run(label, rulesets.tdd_schematron_loader(name), data))
+        checks.append(run_rule_set(label, rulesets.tdd_schematron_loader(name), data))
     complete = all(c.engine == "run" for c in checks)
     return TDDValidation(
         valid=verdict(checks),

@@ -1147,7 +1147,7 @@ wheels = [
 
 [[package]]
 name = "mcp-einvoicing-core"
-version = "1.42.2"
+version = "1.43.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -1159,9 +1159,9 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "python-dotenv" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7b/fa/530ee510cfb6595feac64fbb21f99d8eb9692418c30981b2d21b879bce21/mcp_einvoicing_core-1.42.2.tar.gz", hash = "sha256:d8a53e2edc9ebecda5b4f43099f67904cad7f66653dc3e2acbe08a1d0a997012", size = 6813146, upload-time = "2026-12-30T22:54:07.253Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b7/8e/c73dd42157c1717c0396e241135fb8eb63521cf67ec617cb9d335dcc5ff3/mcp_einvoicing_core-1.43.0.tar.gz", hash = "sha256:8e284c7ea468ba50486c7bc404bf5cd606ac512804d0901a16ae8d4677794f22", size = 439174, upload-time = "2026-12-31T11:52:29Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2e/2f/55ee58bbaf01cbd038a7c9d5fde009fc4c302dabb53e5700d9941446f8f5/mcp_einvoicing_core-1.42.2-py3-none-any.whl", hash = "sha256:62e6bb41da8364ab68fa98d3dc6d3574d93f7d985630f2ac0037a756f3afd211", size = 332130, upload-time = "2026-12-30T22:54:05.574Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/a4/7efe46e27c36606a576785405ca083646c1157848762b6a3998377432cff/mcp_einvoicing_core-1.43.0-py3-none-any.whl", hash = "sha256:e36a75b374c313ba6061056a30270f668b516159b3aef50421c99189399bd1f1", size = 365857, upload-time = "2026-12-31T11:52:27.582Z" },
 ]
 
 [package.optional-dependencies]
@@ -1171,7 +1171,7 @@ xslt2 = [
 
 [[package]]
 name = "mcp-elektronicka-faktura-sk"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },
@@ -1193,7 +1193,7 @@ dev = [
 requires-dist = [
     { name = "fastmcp", specifier = ">=3.3.0" },
     { name = "lxml-stubs", marker = "extra == 'dev'", specifier = ">=0.5.0" },
-    { name = "mcp-einvoicing-core", extras = ["xslt2"], specifier = ">=1.42.2,<2.0.0" },
+    { name = "mcp-einvoicing-core", extras = ["xslt2"], specifier = ">=1.42.4,<2.0.0" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10.0" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=4.5.1" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },

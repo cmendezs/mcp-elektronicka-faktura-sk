@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
+### Changed
+
+- Rule sets are loaded with the shared loader of `mcp-einvoicing-core`. The environment variables
+  and the results for complete rule folders are unchanged. Requires `mcp-einvoicing-core` 1.42.4.
+- A compiled stylesheet that writes no SVRL report is now reported as `unavailable`. Before, it
+  could count as a pass.
+- A stylesheet that cannot be read, or a rule set that fails while it runs, is now `unavailable`
+  instead of a tool error.
+- A `release.json` whose version is empty or is not a text or number is now refused. In the Slovak
+  TDD folder, `release.json` stays optional; if the file is there, it must state a version, which
+  is then reported.
+- A rule file replaced on disk is read again without a restart.
+
 ## [0.1.0] - 2026-12-31
 
 ### Added

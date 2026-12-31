@@ -258,3 +258,15 @@ def test_missing_rule_folder_is_reported(
     built = sk__build_invoice(make())
     assert built.peppol_rules_checked is None
     assert "missing" in (built.validation.checks[1].reason or "")
+
+
+@pytest.mark.parametrize("content", [b"garbage", b"<stylesheet/>"], ids=["unreadable", "no-svrl"])
+def test_unusable_stylesheet_is_never_a_pass(
+    make: Make, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, content: bytes
+) -> None:
+    (tmp_path / "PEPPOL-EN16931-UBL.xslt").write_bytes(content)
+    (tmp_path / "release.json").write_text('{"version": "3.1.0"}', encoding="utf-8")
+    monkeypatch.setenv("PEPPOL_BIS_ARTEFACTS_DIR", str(tmp_path))
+    built = sk__build_invoice(make())
+    assert built.peppol_rules_checked is None
+    assert built.validation.checks[1].engine == "unavailable"
