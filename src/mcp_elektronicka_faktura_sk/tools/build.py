@@ -90,7 +90,33 @@ def unsupported(invoice: SKInvoice) -> list[str]:
         address = party.address
         if not all(s.strip() for s in (address.line_one, address.city, address.postcode)):
             reasons.append(f"{role}.address: line_one, city and postcode must not be blank.")
-    return reasons
+    return reasons + list(_left_out(invoice))
+
+
+def _left_out(invoice: SKInvoice) -> Iterator[str]:
+    """Input that the XML has no place for, so it would be dropped."""
+    for role, party in (("seller", invoice.seller), ("buyer", invoice.buyer)):
+        number = party.legal_registration_id
+        if party.company_id and number and party.company_id != number:
+            yield (
+                f"{role}.company_id and {role}.legal_registration_id differ: only one company "
+                "number (BT-30 / BT-47) is written."
+            )
+    if invoice.preceding_invoice_date and not invoice.preceding_invoice_reference:
+        yield "preceding_invoice_date needs preceding_invoice_reference."
+    payment = invoice.payment_means
+    if payment and not payment.iban and (payment.account_name or payment.bic):
+        yield "payment_means: account_name and bic are written only with iban."
+    if any(x.standard_article_id_scheme and not x.standard_article_id for x in invoice.line_items):
+        yield "standard_article_id_scheme needs standard_article_id."
+    rates = [x.rate for x in invoice.tax_lines if x.category == "O"]
+    rates += [x.tax_rate for x in invoice.line_items if x.tax_category == "O"]
+    rates += [x.tax_rate for x in invoice.allowances_charges if x.tax_category == "O"]
+    rates += [
+        a.tax_rate for x in invoice.line_items for a in x.line_allowances if a.tax_category == "O"
+    ]
+    if any(rates):
+        yield "VAT category O is written without a rate: set the rate to 0."
 
 
 def sk__build_invoice(invoice: SKInvoice) -> BuiltInvoice:
@@ -99,12 +125,14 @@ def sk__build_invoice(invoice: SKInvoice) -> BuiltInvoice:
     State the Peppol participant ID, its scheme and the VAT number of each party separately:
     nothing is guessed. All totals are inputs and are checked, not calculated.
 
-    ready_for_provider is true only when the EN 16931 base rules ran and passed, and no other
-    installed rule set failed. peppol_rules_checked names the Peppol release that ran, or is
-    null when the Peppol rules were not checked.
+    ready_for_provider is true only when the EN 16931 base rules, the Peppol rules
+    (PEPPOL_BIS_ARTEFACTS_DIR) and the UBL 2.1 schema (UBL_21_XSD_DIR) all ran and passed.
+    peppol_rules_checked names the Peppol release that ran, or is null when the Peppol rules
+    were not checked.
 
     An invoice in another currency also needs the VAT total in EUR. VAT category O needs the
-    seller's company_id and no VAT numbers. Refuses amounts with more than two decimals.
+    seller's company_id and no VAT numbers. Refuses unknown fields, input that the XML cannot
+    hold, and amounts with more than two decimals.
     This tool sends nothing.
     """
     if reasons := unsupported(invoice):
@@ -119,7 +147,7 @@ def sk__build_invoice(invoice: SKInvoice) -> BuiltInvoice:
         xml_sha256=validation.xml_sha256,
         sender_peppol_id=invoice.seller.peppol_id,
         receiver_peppol_id=invoice.buyer.peppol_id,
-        ready_for_provider=validation.valid is True,
+        ready_for_provider=validation.valid is True and bis.engine == "run",
         peppol_rules_checked=bis.version if bis.engine == "run" else None,
         validation=validation,
         routing_warnings=[

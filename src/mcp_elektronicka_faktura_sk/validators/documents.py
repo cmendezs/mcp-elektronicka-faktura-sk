@@ -16,11 +16,15 @@ from mcp_elektronicka_faktura_sk.validators import rulesets
 from mcp_elektronicka_faktura_sk.validators.sk_profile import SKFinding, run_sk_checks
 
 _TDD_ROOT = "{urn:peppol:schema:sk-taxdata:1.0}TaxData"
-_NOT_CHECKED = "The Peppol rules were not checked. The network may still reject this invoice."
+_NO_PEPPOL = (
+    "The Peppol rules were not checked (PEPPOL_BIS_ARTEFACTS_DIR). The network may still reject "
+    "this invoice."
+)
+_NO_SCHEMA = "The UBL 2.1 schema was not checked (UBL_21_XSD_DIR), so the invoice is not valid."
 
 
 class InvoiceValidation(BaseModel):
-    """``valid`` is null when the EN 16931 base rules could not run."""
+    """``valid`` is null when the EN 16931 base rules or the UBL schema did not run."""
 
     valid: bool | None
     scope: str
@@ -77,8 +81,9 @@ def validate_invoice(data: bytes) -> InvoiceValidation:
     bis = run_rule_set("peppol-bis-billing", rulesets.load_bis, data)
     ubl = run_rule_set("ubl-2.1-xsd", lambda: rulesets.load_ubl(is_credit_note), data)
 
-    # The schema and Peppol sets are optional: absent ones are reported, not counted.
-    ran = [cen, *(c for c in (bis, ubl) if c.engine == "run")]
+    # The Peppol set cannot be shipped: when absent it is reported and does not change valid.
+    ran = [cen, ubl, *([bis] if bis.engine == "run" else [])]
+    warnings = [text for text, run in ((_NO_PEPPOL, bis), (_NO_SCHEMA, ubl)) if run.engine != "run"]
     return InvoiceValidation(
         valid=verdict(ran),
         scope="en16931-base-only"
@@ -87,7 +92,7 @@ def validate_invoice(data: bytes) -> InvoiceValidation:
         checks=[cen, bis, ubl],
         slovak_findings=run_sk_checks(root),
         xml_sha256=sha256(data),
-        warning=None if bis.engine == "run" else _NOT_CHECKED,
+        warning=" ".join(warnings) or None,
     )
 
 

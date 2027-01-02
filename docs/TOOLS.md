@@ -171,12 +171,14 @@ Build Peppol BIS Billing 3 UBL for type code 380, 381 or 384, and validate it.
 State the Peppol participant ID, its scheme and the VAT number of each party separately:
 nothing is guessed. All totals are inputs and are checked, not calculated.
 
-ready_for_provider is true only when the EN 16931 base rules ran and passed, and no other
-installed rule set failed. peppol_rules_checked names the Peppol release that ran, or is
-null when the Peppol rules were not checked.
+ready_for_provider is true only when the EN 16931 base rules, the Peppol rules
+(PEPPOL_BIS_ARTEFACTS_DIR) and the UBL 2.1 schema (UBL_21_XSD_DIR) all ran and passed.
+peppol_rules_checked names the Peppol release that ran, or is null when the Peppol rules
+were not checked.
 
 An invoice in another currency also needs the VAT total in EUR. VAT category O needs the
-seller's company_id and no VAT numbers. Refuses amounts with more than two decimals.
+seller's company_id and no VAT numbers. Refuses unknown fields, input that the XML cannot
+hold, and amounts with more than two decimals.
 This tool sends nothing.
 
 | Parameter | Type | Required | Default | Description |
@@ -194,6 +196,7 @@ _No parameters._
 Read a Peppol BIS Billing 3 UBL Invoice or CreditNote into structured data.
 
 Accepts type codes 380, 381 and 384. The result is derived data; the XML stays the record.
+unread_elements names the XML elements that were not read.
 Use sk__validate_invoice to check the document.
 
 | Parameter | Type | Required | Default | Description |
@@ -204,9 +207,10 @@ Use sk__validate_invoice to check the document.
 
 Validate a UBL Invoice or CreditNote.
 
-Always runs the EN 16931 base rules. Adds the Peppol BIS rules when PEPPOL_BIS_ARTEFACTS_DIR
-is set, and the UBL 2.1 schema when UBL_21_XSD_DIR is set. scope says what was covered:
-"en16931-base-only" means the Peppol rules were not checked.
+Runs the EN 16931 base rules and the UBL 2.1 schema (UBL_21_XSD_DIR). valid is null when one
+of them did not run and nothing failed. Adds the Peppol BIS rules when
+PEPPOL_BIS_ARTEFACTS_DIR is set. scope says whether they ran: "en16931-base-only" means the
+Peppol rules were not checked.
 
 Slovak findings (SK-R-001 to SK-R-007 and notices) are advice and never change valid.
 

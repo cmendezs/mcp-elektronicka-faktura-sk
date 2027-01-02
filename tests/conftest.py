@@ -107,3 +107,24 @@ def payload(**changes: Any) -> dict[str, Any]:
 @pytest.fixture
 def make() -> Callable[..., SKInvoice]:
     return lambda **changes: SKInvoice.model_validate(payload(**changes))
+
+
+# Not a rule set: a stylesheet that reports no finding, to stand in for the Peppol rules.
+_NO_FINDING_XSLT = """<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:svrl="http://purl.oclc.org/dsdl/svrl">
+  <xsl:template match="/">
+    <svrl:schematron-output><svrl:fired-rule context="/"/></svrl:schematron-output>
+  </xsl:template>
+</xsl:stylesheet>
+"""
+
+
+@pytest.fixture
+def stub_bis(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A rule folder that stands in for the Peppol rules and always passes."""
+    folder = tmp_path / "stub-bis"
+    folder.mkdir()
+    (folder / "PEPPOL-EN16931-UBL.xslt").write_text(_NO_FINDING_XSLT, encoding="utf-8")
+    (folder / "release.json").write_text('{"version": "3.1.0"}', encoding="utf-8")
+    monkeypatch.setenv("PEPPOL_BIS_ARTEFACTS_DIR", str(folder))

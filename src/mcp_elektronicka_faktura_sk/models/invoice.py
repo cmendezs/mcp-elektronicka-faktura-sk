@@ -4,16 +4,63 @@ from __future__ import annotations
 
 from typing import ClassVar, Literal
 
-from mcp_einvoicing_core.en16931 import EN16931Invoice, EN16931Party
-from pydantic import Field, model_validator
+from mcp_einvoicing_core.en16931 import (
+    EN16931Address,
+    EN16931AllowanceCharge,
+    EN16931Invoice,
+    EN16931LineItem,
+    EN16931Party,
+    EN16931PartyIdentifier,
+    EN16931PaymentMeans,
+    EN16931Tax,
+)
+from pydantic import ConfigDict, Field, model_validator
 
 BIS_PROFILE = "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
 BIS_PROCESS = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
 
 
+# An unknown field is refused at every level: it would otherwise be left out of the XML.
+_STRICT = ConfigDict(extra="forbid")
+
+
+class SKAddress(EN16931Address):
+    model_config = _STRICT
+
+
+class SKPartyIdentifier(EN16931PartyIdentifier):
+    model_config = _STRICT
+
+
+class SKTax(EN16931Tax):
+    model_config = _STRICT
+
+
+class SKAllowanceCharge(EN16931AllowanceCharge):
+    model_config = _STRICT
+
+
+class SKPaymentMeans(EN16931PaymentMeans):
+    model_config = _STRICT
+
+
+class SKLineItem(EN16931LineItem):
+    model_config = _STRICT
+
+    line_allowances: list[SKAllowanceCharge] = Field(  # type: ignore[assignment]
+        default_factory=list, description="Line-level allowances and charges (BG-27 / BG-28)"
+    )
+
+
 class SKParty(EN16931Party):
     """Trading party. The Peppol ID, its scheme and the VAT number are separate inputs."""
 
+    model_config = _STRICT
+
+    address: SKAddress
+    identifiers: list[SKPartyIdentifier] = Field(  # type: ignore[assignment]
+        default_factory=list, description="Seller or buyer identifiers (BT-29 / BT-46)"
+    )
     electronic_address: str = Field(
         ..., min_length=1, description="Peppol participant ID without its scheme (BT-34 / BT-49)"
     )
@@ -45,6 +92,18 @@ class SKParty(EN16931Party):
 class SKInvoice(EN16931Invoice):
     """Peppol BIS Billing 3 invoice (380), credit note (381) or corrected invoice (384)."""
 
+    model_config = _STRICT
+
+    tax_lines: list[SKTax] = Field(  # type: ignore[assignment]
+        default_factory=list, description="VAT breakdown lines (BG-23)"
+    )
+    line_items: list[SKLineItem] = Field(  # type: ignore[assignment]
+        default_factory=list, description="Invoice lines (BG-25)"
+    )
+    allowances_charges: list[SKAllowanceCharge] = Field(  # type: ignore[assignment]
+        default_factory=list, description="Document allowances (BG-20) and charges (BG-21)"
+    )
+    payment_means: SKPaymentMeans | None = Field(None, description="Payment instructions (BG-16)")
     _allowed_profiles: ClassVar[frozenset[str] | None] = frozenset({BIS_PROFILE})
 
     profile: str = Field(BIS_PROFILE, description="BT-24, fixed to Peppol BIS Billing 3")

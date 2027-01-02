@@ -6,6 +6,7 @@ import asyncio
 import subprocess
 import sys
 
+import pytest
 from fastmcp import Client
 
 from mcp_elektronicka_faktura_sk.server import TOOLS, mcp
@@ -13,6 +14,7 @@ from mcp_elektronicka_faktura_sk.tools.scope import sk__get_scope
 from tests.conftest import ROOT, payload
 
 
+@pytest.mark.usefixtures("stub_bis")
 async def test_tools_work_through_a_client() -> None:
     async with Client(mcp.mcp) as client:
         names = {t.name for t in await client.list_tools()}

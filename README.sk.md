@@ -40,8 +40,9 @@ uv sync --all-extras
 
 ## Konfigurácia
 
-Žiadna premenná nie je povinná. Každá pridáva kontroly, ktorých súbory tento balík nesmie
-šíriť.
+Na spustenie servera nie je povinná žiadna premenná. Každá pridáva kontroly, ktorých súbory
+tento balík nešíri. Bez `PEPPOL_BIS_ARTEFACTS_DIR` a `UBL_21_XSD_DIR` nie je žiadna vytvorená
+faktúra označená ako pripravená pre poskytovateľa.
 
 | Premenná | Pridáva | Obsah priečinka |
 |---|---|---|
@@ -75,7 +76,8 @@ Pridajte do `claude_desktop_config.json`:
         "mcp-elektronicka-faktura-sk"
       ],
       "env": {
-        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0"
+        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0",
+        "UBL_21_XSD_DIR": "/path/to/ubl-2.1"
       }
     }
   }
@@ -98,7 +100,8 @@ Pridajte rovnaký blok do jedného zo súborov a znova načítajte Cursor:
         "mcp-elektronicka-faktura-sk"
       ],
       "env": {
-        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0"
+        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0",
+        "UBL_21_XSD_DIR": "/path/to/ubl-2.1"
       }
     }
   }
@@ -121,7 +124,8 @@ Pridajte do jedného zo súborov. Kiro po uložení načíta konfiguráciu MCP a
         "mcp-elektronicka-faktura-sk"
       ],
       "env": {
-        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0"
+        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0",
+        "UBL_21_XSD_DIR": "/path/to/ubl-2.1"
       },
       "disabled": false,
       "autoApprove": []
@@ -145,9 +149,14 @@ Bezpečnostný tip: hodnoty, ktoré nechcete mať v tomto súbore, zapíšte ako
 Spoločné nástroje Peppol na vyhľadávanie účastníkov, adresár Peppol a číselníky sú uvedené v
 [`docs/TOOLS.md`](docs/TOOLS.md).
 
-`ready_for_provider` má hodnotu true, iba ak základné pravidlá EN 16931 prebehli úspešne a
-nezlyhala žiadna iná nainštalovaná sada pravidiel. `peppol_rules_checked` uvádza použité vydanie
-pravidiel Peppol, inak má hodnotu null.
+`ready_for_provider` má hodnotu true, iba ak základné pravidlá EN 16931, pravidlá Peppol aj
+schéma UBL 2.1 prebehli úspešne. `peppol_rules_checked` uvádza použité vydanie pravidiel Peppol,
+inak má hodnotu null. `valid` má hodnotu null, ak základné pravidlá alebo schéma neprebehli a nič
+nezlyhalo.
+
+**Nič z toho, čo pošlete, sa nestratí potichu.** `sk__build_invoice` odmietne neznáme polia a
+údaje, ktoré XML nedokáže obsiahnuť. Pri čítaní sa zachovajú iba bežné polia: `unread_elements`
+vymenúva prvky XML, ktoré sa neprečítali, a faktúra vytvorená z týchto údajov ich neobsahuje.
 
 **Sumy majú najviac dve desatinné miesta.** Sumu s viacerými miestami server odmietne, pretože by
 sa zaokrúhlila. Jednotkové ceny, množstvá a percentá sa zapisujú v plnej presnosti.

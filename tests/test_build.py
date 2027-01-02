@@ -29,7 +29,8 @@ def test_round_trip_passes_schema_and_base_rules(make: Make, code: str) -> None:
     runs = {c.name: c for c in built.validation.checks}
     assert runs["ubl-2.1-xsd"].passed, runs["ubl-2.1-xsd"].errors
     assert runs["en16931-base"].passed, runs["en16931-base"].errors
-    assert built.ready_for_provider
+    assert built.validation.valid is True
+    assert not built.ready_for_provider
     assert built.peppol_rules_checked is None
     assert built.validation.scope == "en16931-base-only"
     assert built.validation.warning
@@ -180,13 +181,14 @@ WRITTEN: dict[str, tuple[dict[str, Any], str, str]] = {
 }
 
 
-def _check_written(make: Make, case: str) -> None:
+def _check_written(make: Make, case: str, *, ready: bool) -> None:
     changes, path, value = WRITTEN[case]
     built = sk__build_invoice(make(**changes))
     for check in built.validation.checks:
         assert check.passed is not False, (check.name, check.errors)
     assert built.validation.checks[2].passed
-    assert built.ready_for_provider
+    assert built.validation.valid is True
+    assert built.ready_for_provider is ready
     assert text(etree.fromstring(built.xml.encode()), path) == value
     again = sk__build_invoice(sk__parse_invoice(built.xml).invoice)
     assert again.xml == built.xml
@@ -194,14 +196,14 @@ def _check_written(make: Make, case: str) -> None:
 
 @pytest.mark.parametrize("case", WRITTEN)
 def test_special_content_is_written_and_read_back(make: Make, case: str) -> None:
-    _check_written(make, case)
+    _check_written(make, case, ready=False)
 
 
 @needs_bis
 @pytest.mark.usefixtures("bis")
 @pytest.mark.parametrize("case", WRITTEN)
 def test_special_content_passes_the_peppol_rules(make: Make, case: str) -> None:
-    _check_written(make, case)
+    _check_written(make, case, ready=True)
 
 
 def test_no_rate_outside_vat(make: Make) -> None:
@@ -231,7 +233,7 @@ def test_peppol_address_is_required(party: str, field: str) -> None:
 
 def test_buyer_without_vat_number_is_accepted(make: Make) -> None:
     built = sk__build_invoice(make(buyer=payload()["buyer"] | {"vat_id": None}))
-    assert built.ready_for_provider
+    assert built.validation.valid is True
     findings = {f.rule_id: f.severity for f in built.validation.slovak_findings}
     assert findings == {"SK-BUYER-VAT": "notice"}
 
@@ -246,7 +248,7 @@ def test_routing_problems_warn_only(make: Make, scheme: str, address: str, fragm
         "electronic_address": address,
     }
     built = sk__build_invoice(make(seller=seller))
-    assert built.ready_for_provider
+    assert built.validation.valid is True
     assert [w.party for w in built.routing_warnings] == ["seller"]
     assert fragment in built.routing_warnings[0].message
 

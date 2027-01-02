@@ -8,9 +8,10 @@ from mcp_elektronicka_faktura_sk.validators import documents
 def sk__validate_invoice(xml: str) -> documents.InvoiceValidation:
     """Validate a UBL Invoice or CreditNote.
 
-    Always runs the EN 16931 base rules. Adds the Peppol BIS rules when PEPPOL_BIS_ARTEFACTS_DIR
-    is set, and the UBL 2.1 schema when UBL_21_XSD_DIR is set. scope says what was covered:
-    "en16931-base-only" means the Peppol rules were not checked.
+    Runs the EN 16931 base rules and the UBL 2.1 schema (UBL_21_XSD_DIR). valid is null when one
+    of them did not run and nothing failed. Adds the Peppol BIS rules when
+    PEPPOL_BIS_ARTEFACTS_DIR is set. scope says whether they ran: "en16931-base-only" means the
+    Peppol rules were not checked.
 
     Slovak findings (SK-R-001 to SK-R-007 and notices) are advice and never change valid.
     """

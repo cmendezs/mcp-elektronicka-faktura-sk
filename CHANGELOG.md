@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2027-01-02
+
+### Changed (breaking)
+
+- `ready_for_provider` is true only when the EN 16931 base rules, the Peppol rules
+  (`PEPPOL_BIS_ARTEFACTS_DIR`) and the UBL 2.1 schema (`UBL_21_XSD_DIR`) all ran and passed.
+  Without both folders no invoice is reported ready.
+- Without `UBL_21_XSD_DIR`, `valid` is null where it was true, and the warning says why.
+- `sk__build_invoice` refuses unknown fields at every level. They were ignored.
+- `sk__build_invoice` also refuses input that the XML cannot hold: two different company
+  numbers (`company_id` and `legal_registration_id`), `preceding_invoice_date` without a
+  reference, `account_name` or `bic` without `iban`, `standard_article_id_scheme` without an
+  identifier, and a rate other than 0 for VAT category O.
+- Requires `mcp-einvoicing-core` 1.46.1.
+
+### Added
+
+- `unread_elements` in the result of `sk__parse_invoice` names the XML elements that were not
+  read, so that they are not lost without notice.
+
 ## [0.1.1] - 2026-12-31
 
 ### Changed

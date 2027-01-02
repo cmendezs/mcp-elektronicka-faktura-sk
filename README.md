@@ -39,7 +39,9 @@ uv sync --all-extras
 
 ## Configuration
 
-No variable is required. Each one adds checks whose files this package may not ship.
+No variable is required to start the server. Each one adds checks whose files this package does
+not ship. Without `PEPPOL_BIS_ARTEFACTS_DIR` and `UBL_21_XSD_DIR`, no built invoice is reported
+ready for the provider.
 
 | Variable | Adds | Folder content |
 |---|---|---|
@@ -73,7 +75,8 @@ Add to `claude_desktop_config.json`:
         "mcp-elektronicka-faktura-sk"
       ],
       "env": {
-        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0"
+        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0",
+        "UBL_21_XSD_DIR": "/path/to/ubl-2.1"
       }
     }
   }
@@ -96,7 +99,8 @@ Add the same block to either file, then reload Cursor:
         "mcp-elektronicka-faktura-sk"
       ],
       "env": {
-        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0"
+        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0",
+        "UBL_21_XSD_DIR": "/path/to/ubl-2.1"
       }
     }
   }
@@ -119,7 +123,8 @@ Add to either file. Kiro reloads MCP configuration on save.
         "mcp-elektronicka-faktura-sk"
       ],
       "env": {
-        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0"
+        "PEPPOL_BIS_ARTEFACTS_DIR": "/path/to/peppol-bis/3.1.0",
+        "UBL_21_XSD_DIR": "/path/to/ubl-2.1"
       },
       "disabled": false,
       "autoApprove": []
@@ -143,8 +148,13 @@ this file. This server needs no secrets.
 Shared Peppol tools for participant lookup, the Peppol Directory and code lists are listed in
 [`docs/TOOLS.md`](docs/TOOLS.md).
 
-`ready_for_provider` is true only when the EN 16931 base rules ran and passed and no other
-installed rule set failed. `peppol_rules_checked` names the Peppol release that ran, or is null.
+`ready_for_provider` is true only when the EN 16931 base rules, the Peppol rules and the UBL 2.1
+schema all ran and passed. `peppol_rules_checked` names the Peppol release that ran, or is null.
+`valid` is null when the base rules or the schema did not run and nothing failed.
+
+**Nothing you send is dropped silently.** `sk__build_invoice` refuses unknown fields and input that
+the XML cannot hold. When reading, only common fields are kept: `unread_elements` names the XML
+elements that were not read, and an invoice built from that data does not contain them.
 
 **Amounts have at most two decimals.** An amount with more is refused, because it would be
 rounded. Unit prices, quantities and percentages are written in full.
